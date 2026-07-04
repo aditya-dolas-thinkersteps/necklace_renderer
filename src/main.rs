@@ -106,10 +106,20 @@ async fn handle_render(mut multipart: Multipart) -> Result<impl IntoResponse, (S
     }
 }
 
+async fn cleanup_memory() -> impl IntoResponse {
+    let _ = tokio::task::spawn_blocking(|| {
+        pyo3::Python::with_gil(|py| {
+            let _ = py.run_bound("import gc; gc.collect()", None, None);
+        });
+    }).await;
+    StatusCode::OK
+}
+
 async fn run_web_server(port: u16) {
     let app = Router::new()
         .route("/", get(index))
         .route("/render", post(handle_render))
+        .route("/cleanup", post(cleanup_memory))
         .layer(axum::extract::DefaultBodyLimit::max(50 * 1024 * 1024))
         .layer(tower_http::cors::CorsLayer::permissive());
 

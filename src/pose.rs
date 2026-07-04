@@ -39,6 +39,15 @@ pose = mp.solutions.pose.Pose(static_image_mode=True, min_detection_confidence=0
 face_mesh = mp.solutions.face_mesh.FaceMesh(static_image_mode=True, max_num_faces=1, min_detection_confidence=0.5)
 segmenter = mp.solutions.selfie_segmentation.SelfieSegmentation(model_selection=0)
 
+def cleanup():
+    global pose, face_mesh, segmenter
+    try:
+        pose.close()
+        face_mesh.close()
+        segmenter.close()
+    except Exception as e:
+        print(f"Cleanup error: {e}")
+
 def largest_component(mask):
     try:
         mask_u8 = (mask.astype(np.uint8) * 255)
@@ -524,6 +533,11 @@ def process_pipeline(person_np, necklace_np, scale_multiplier, style_str, y_offs
 
         let process_pipeline = locals.get_item("process_pipeline")?.unwrap();
         let ret = process_pipeline.call1((p_np, n_np, scale_multiplier, style, y_offset))?;
+        
+        // Explicitly clean up C++ graphs in MediaPipe to prevent OOM
+        if let Some(cleanup_fn) = locals.get_item("cleanup")? {
+            let _ = cleanup_fn.call0();
+        }
         
         if ret.is_none() {
             return Ok(None);

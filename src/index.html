@@ -639,6 +639,11 @@
                 currentResultBlobUrl = null;
             }
         }
+
+        // Clean up memory on the server when the browser is closed or refreshed
+        window.addEventListener('beforeunload', () => {
+            navigator.sendBeacon('/cleanup');
+        });
     </script>
 </body>
 </html>
