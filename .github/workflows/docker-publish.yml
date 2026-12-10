@@ -1,10 +1,7 @@
 name: Build and Publish Docker Image
 
 on:
-  push:
-    branches: [ "main", "master" , "Prestaging"]
-  pull_request:
-    branches: [ "main", "master" , "Prestaging"]
+ workflow_dispatch:
 
 jobs:
   build-and-push:
